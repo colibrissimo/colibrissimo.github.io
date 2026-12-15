@@ -53,6 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .go.plain:hover{background:#1b151218}
 #intro{background:radial-gradient(circle,#0c090800 30%,#0c0908 75%),var(--night)}
 #finale .in{color:var(--ink)}
+#sign{color:var(--madder);margin:.7em 0 0}
 #finale .ring::before{content:'';position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle,#fff8e2,#efe0b8 72%,#d6bb7c);box-shadow:0 0 90px 30px #ffe9b088}
 #page{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0c0908b8;padding:12px}
 .frame{width:min(720px,100%);max-height:100%;display:flex;padding:clamp(26px,6vw,58px);background-color:var(--ink);background-size:230px auto;background-position:center;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink),0 20px 70px #000}
@@ -73,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  .little{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none}
  .tray{gap:8px}#give{padding:8px 12px;font-size:17px;white-space:normal;width:92px;line-height:1.1}
  .word{font-size:17px}.ring{width:min(112vmin,560px)}.ring .in{width:60%}.ring .go{font-size:17px;padding:8px 14px 9px;margin:3px}
+ #finale .in{width:70%}#finale h1{font-size:min(7.4vmin,42px);margin-bottom:.3em}#forText{font-size:min(4.2vmin,20px);padding:0 4%;margin-bottom:.7em}#finale .go{font-size:min(4.2vmin,19px);padding:2vmin 3.4vmin 2.2vmin}#finale .go.plain{font-size:min(4vmin,18px);padding:2vmin 2.5vmin 2.2vmin;margin:3px 1px}#sign{font-size:min(3.8vmin,18px);margin-top:.5em}
 }
 @media (prefers-reduced-motion:reduce){.strip{animation-timing-function:step-end}.book,.gate,#desk,.top{transition-duration:.01s}}
 </style>
@@ -101,6 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   <button class="go" id="openBooks">Open the books</button>
   <button class="go plain" id="openPoem">Read what we wrote</button>
   <button class="go plain" id="save">Save the wall</button>
+  <p id="sign"></p>
 </div></div></div>
 <div id="page" hidden role="dialog" aria-modal="true" aria-label="An open book"><div class="frame"><div class="sheet" id="sheet" tabindex="-1"></div></div></div>
 <div id="toast" role="status"></div>
@@ -118,6 +121,7 @@ const SETTINGS = {
   tileWidth: 400,                  // how wide one repeat of the pattern is, in pixels
   finaleTitle: 'For Celeste',
   finaleText: 'We grew this wall for you tonight, one line at a time.',
+  finaleSign: 'With love, from all of us and Claude',
   finaleBooks: 'The books on the shelf are from your friends. They will open now.',
   // The last portal: Bert's Hall of Legends, where everyone's messages for Celeste are. Empty address = no portal.
   portalText: 'Your friends have left you some words too. They\u2019re through here.',
@@ -355,7 +359,7 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ l: inOrde
 function tell() { const n = Math.min(lines.size, TARGET); $('count').textContent = n ? `${n} of ${TARGET} lines grown` : `The wall needs ${TARGET} lines`; }
 let finishing = 0;
 function finish(wait) { finished = true; store(); if (finishing) return; finishing = 1; const run = () => { if (!entered) { setTimeout(run, 300); return; } finalAt = performance.now(); $('desk').classList.add('gone'); $('top').classList.add('gone'); scene.style.cursor = 'default'; chord(0); setTimeout(() => chord(2), 900); setTimeout(() => chord(4), 1800); setTimeout(reveal, 4000); }; setTimeout(run, wait); }
-function reveal() { const f = $('finale'); $('forWho').textContent = SETTINGS.finaleTitle; $('forText').textContent = SETTINGS.finaleText + (NOTES.length ? ' ' + SETTINGS.finaleBooks : '') + (SETTINGS.portalUrl ? ' ' + SETTINGS.portalText : ''); $('openBooks').hidden = !NOTES.length; $('openPoem').hidden = !lines.size;
+function reveal() { const f = $('finale'); $('forWho').textContent = SETTINGS.finaleTitle; $('sign').textContent = SETTINGS.finaleSign; $('forText').textContent = SETTINGS.finaleText + (NOTES.length ? ' ' + SETTINGS.finaleBooks : '') + (SETTINGS.portalUrl ? ' ' + SETTINGS.portalText : ''); $('openBooks').hidden = !NOTES.length; $('openPoem').hidden = !lines.size;
   if (SETTINGS.portalUrl) { const h = $('home'); h.hidden = false; h.href = SETTINGS.portalUrl; h.textContent = SETTINGS.portalName || 'Step through'; }
   f.hidden = false; f.offsetWidth; f.classList.remove('gone'); }
 
