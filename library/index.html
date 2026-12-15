@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Under the Ash</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&display=swap">
+<style>
+:root{--ink:#1b1512;--night:#0c0908;--paper:#efe4c8;--paper2:#dccba2;--ember:#e8a04c;--madder:#a8452f;--leaf:#6f7f45;--type:'Goudy Bookletter 1911','Iowan Old Style',Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:var(--paper);font-family:var(--type);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:14px 18px;pointer-events:none;font-size:17px;text-shadow:0 1px 6px #000,0 0 2px #000;transition:opacity 1s}
+.top p{margin:0;max-width:34ch;line-height:1.3}
+.top .right{text-align:right}
+.top button{pointer-events:auto;background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
+#strips{position:fixed;inset:0;pointer-events:none}
+.strip{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));background:var(--paper);color:var(--ink);padding:9px 16px 10px;font-size:clamp(17px,1.7vw,24px);line-height:1.2;max-width:min(74vw,420px);text-align:center;box-shadow:0 6px 22px #0009;animation:strip 15s ease both}
+@keyframes strip{0%{opacity:0;transform:translate(-50%,-30%) rotate(var(--r)) scale(.9)}5%,82%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}100%{opacity:0;transform:translate(-50%,-60%) rotate(var(--r))}}
+#desk{position:fixed;left:0;right:0;bottom:0;padding:0 18px max(14px,env(safe-area-inset-bottom));transition:opacity 1s,transform 1s;background:linear-gradient(#0c090800,#0c0908e6 34%)}
+#desk.gone,.top.gone{opacity:0;pointer-events:none}
+#desk.gone *{pointer-events:none}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:64px;margin:0 auto 10px;max-width:980px;border-bottom:7px solid #2d1f16;box-shadow:0 6px 10px -4px #000}
+.book{border:0;border-radius:2px 2px 0 0;width:26px;height:var(--h);background:var(--c);filter:saturate(.25) brightness(.42);padding:0;position:relative;transition:filter 2s,transform .25s}
+.book::before,.book::after{content:'';position:absolute;left:0;right:0;height:3px;background:#d9b25f;opacity:.75}
+.book::before{top:8px}.book::after{bottom:9px}
+.book:hover{transform:translateY(-4px)}
+.tray{max-width:980px;margin:0 auto;display:flex;gap:12px;align-items:stretch}
+#line{flex:1;min-height:54px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border:1px solid #8a7350;background:#1a1310e6}
+#line .empty{color:#bda985;font-size:17px}
+.word{background:var(--paper);color:var(--ink);border:0;padding:5px 10px 6px;font-size:18px;line-height:1.15;box-shadow:0 2px 5px #0008}
+.word:hover{background:#fff6dd}
+#give{border:1px solid #e0b66f;background:var(--madder);padding:8px 20px;font-size:18px;white-space:nowrap}
+#give:disabled{background:#2a201b;border-color:#5d4c38;color:#a08d6c;cursor:default}
+.little{max-width:980px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.little .word{font-size:16px;padding:4px 8px 5px;background:var(--paper2)}
+.gate{position:fixed;inset:0;display:grid;place-items:center;place-content:center;overflow:hidden;transition:opacity 1.4s;z-index:5}
+.gate.gone{opacity:0;pointer-events:none}
+.ring{position:relative;width:min(92vmin,680px);aspect-ratio:1;display:grid;place-items:center}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring .in{position:relative;width:60%;text-align:center}
+.ring h1{font-weight:400;font-size:clamp(27px,5.6vmin,46px);line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+.ring p{font-size:clamp(16px,2.5vmin,20px);line-height:1.35;margin:0 0 1em;text-wrap:balance}
+.go{border:1px solid #e0b66f;background:var(--madder);color:var(--paper);padding:10px 22px 11px;font-size:19px;margin:4px}
+.go:hover,#give:not(:disabled):hover{background:#bf5238}
+.go.plain{background:none;color:var(--ink);border-color:var(--ink)}
+.go.plain:hover{background:#1b151218}
+#intro{background:radial-gradient(circle,#0c090800 30%,#0c0908 75%),var(--night)}
+#finale .in{color:var(--ink)}
+#finale .ring::before{content:'';position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle,#fff8e2,#efe0b8 72%,#d6bb7c);box-shadow:0 0 90px 30px #ffe9b088}
+#page{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0c0908b8;padding:12px}
+.frame{width:min(720px,100%);max-height:100%;display:flex;padding:clamp(26px,6vw,58px);background-color:var(--ink);background-size:230px auto;background-position:center;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink),0 20px 70px #000}
+.sheet{background:var(--paper);color:var(--ink);padding:clamp(18px,4vw,38px);flex:1;min-width:0;overflow:auto;box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--paper);font-size:clamp(18px,2.4vw,22px);line-height:1.42}
+.sheet h2{font-weight:400;font-size:1.35em;margin:0 0 .7em;color:var(--madder);line-height:1.15}
+.sheet p{margin:0 0 .8em;overflow-wrap:anywhere}
+.cap{float:left;width:2.9em;height:2.9em;margin:.18em .55em .1em 0;display:grid;place-items:center;background-color:var(--ink);background-size:150px auto;border:2px solid var(--ink)}
+.cap b{font-weight:400;font-size:2.35em;line-height:1;color:#fff8e2;text-shadow:0 0 5px var(--ink),0 0 5px var(--ink),0 0 9px var(--ink),0 0 3px var(--ink)}
+.poem{list-style:none;margin:0;padding:0}.poem li{margin:0 0 .34em;line-height:1.25}
+.turn{clear:both;display:flex;flex-wrap:wrap;gap:6px;padding-top:.6em}
+.turn .go{font-size:17px;padding:7px 15px 8px;margin:0}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);padding:10px 18px;font-size:19px;opacity:0;transition:opacity .35s;pointer-events:none;z-index:9;max-width:84vw;text-align:center}
+#toast.on{opacity:1}
+@media (max-width:640px){
+ .top{font-size:15px;padding:10px 12px}.top p{max-width:22ch}
+ #desk{padding-left:10px;padding-right:10px}
+ .shelf{height:48px;margin-bottom:8px}.book{width:20px;height:calc(var(--h)*.75)}
+ .little{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none}
+ .tray{gap:8px}#give{padding:8px 12px;font-size:17px;white-space:normal;width:92px;line-height:1.1}
+ .word{font-size:17px}.ring{width:min(112vmin,560px)}.ring .in{width:60%}.ring .go{font-size:17px;padding:8px 14px 9px;margin:3px}
+}
+@media (prefers-reduced-motion:reduce){.strip{animation-timing-function:step-end}.book,.gate,#desk,.top{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A burnt library wall covered in ash"></canvas>
+<div id="strips" aria-live="polite"></div>
+<div class="top" id="top">
+  <p id="hint">Brush the ash away. Pick up the words you find.</p>
+  <p class="right"><span id="count"></span><br><span id="net"></span><br><button id="sound" aria-pressed="false">Sound is off</button><span id="leadBox" hidden><br><button id="finish">Finish the wall</button></span></p>
+</div>
+<div id="desk">
+  <div class="shelf" id="shelf"></div>
+  <div class="tray"><div id="line"></div><button id="give" disabled>Give it to the wall</button></div>
+  <div class="little" id="little"></div>
+</div>
+<div class="gate" id="intro"><div class="ring"><canvas id="ringA"></canvas><div class="in">
+  <h1>There was a library here.</h1>
+  <p>It burned. Some of the words are still under the ash.</p>
+  <button class="go" id="enter">Step through</button>
+</div></div></div>
+<div class="gate gone" id="finale" hidden><div class="ring"><canvas id="ringB"></canvas><div class="in">
+  <h1 id="forWho"></h1>
+  <p id="forText"></p>
+  <button class="go" id="openBooks">Open the books</button>
+  <button class="go plain" id="openPoem">Read what we wrote</button>
+  <button class="go plain" id="save">Save the wall</button>
+  <a class="go" id="home" hidden></a>
+</div></div></div>
+<div id="page" hidden role="dialog" aria-modal="true" aria-label="An open book"><div class="frame"><div class="sheet" id="sheet" tabindex="-1"></div></div></div>
+<div id="toast" role="status"></div>
+
+<script src="notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+// Live room. Both values are public by design. Never put the service_role key here.
+const SUPABASE_URL = 'https://dazdbxyjprdjlbjkvlrx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_P7EyUbg3Y0hB6a3oE_Y_rA_Z8XBeBYQ';
+// Things Hedgie may want to change.
+const SETTINGS = {
+  linesToFinish: 16,               // or ?lines=12 in the address
+  wallImage: 'wall.jpg',           // a seamless Midjourney tile, next to this file. Missing = the drawn pattern.
+  tileWidth: 400,                  // how wide one repeat of the pattern is, in pixels
+  finaleTitle: 'For Celeste',
+  finaleText: 'We grew this wall for you tonight, one line at a time.',
+  finaleBooks: 'The books on the shelf are from your friends. They will open now.',
+  nextHomeName: '', nextHomeUrl: '' // if the society has a new home, the last portal leads there
+};
+const LITTLE = 'the a and of in to with for from under into through like is was are we you I they her our your my not but still'.split(' ');
+const FOUND = ('library book page ink lantern door portal garden willow acanthus strawberry thief thrush root seed leaf petal moon star river rain fire ash ember smoke night morning winter spring stone window key map letter word story song silence secret dream colour shadow gold thread wallpaper turtle hedgehog champignon fox moth owl dragon tea biscuit teacup hand heart friend stranger reader gardener painter poet librarian algorithm pixel prompt machine ghost clock hour century tomorrow yesterday world room kingdom sea tower ladder shelf spell alphabet ' +
+ 'grows opens remembers whispers sings paints waits wanders blooms burns keeps finds carries dances dreams writes reads returns becomes borrowed planted forgot saved glows refuses laughs sleeps ' +
+ 'tiny velvet burnt golden quiet wild endless impossible tender crooked green indigo luminous lost ancient suspicious magnificent overdue unread silly brave soft ' +
+ 'slowly always never together almost again everywhere').split(' ');
+const WORDS = LITTLE.concat(FOUND);
+
+(() => {
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+const TAU = Math.PI * 2, MAXW = 9;
+const TARGET = clamp(parseInt(q.get('lines')) || SETTINGS.linesToFinish, 2, 60);
+const ROOM = (q.get('room') || 'portal').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || 'portal';
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const NOTES = (window.NOTES || []).filter(n => n && n.text && (!n.draft || local || q.get('draft')));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- The pattern: drawn here, in the spirit of Morris, until a tile replaces it ---------- */
+function leaf(c, x, y, a, len, w, bend, lobes, pal) {
+  const N = 40, mid = [], L = [], R = []; let px = x, py = y;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, h = a + bend * t * t;
+    const ww = w * Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), .85) * (1 + .24 * Math.sin(t * lobes * TAU - 1));
+    mid.push([px, py]); L.push([px + Math.sin(h) * ww, py - Math.cos(h) * ww]); R.push([px - Math.sin(h) * ww, py + Math.cos(h) * ww]);
+    px += Math.cos(h) * len / N; py += Math.sin(h) * len / N;
+  }
+  const poly = (A, B) => { c.beginPath(); A.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); for (let i = B.length - 1; i >= 0; i--) c.lineTo(...B[i]); c.closePath(); };
+  poly(L, R); c.fillStyle = pal[0]; c.fill(); c.strokeStyle = pal[2]; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke();
+  poly(L, mid); c.fillStyle = pal[1]; c.fill();
+  c.lineCap = 'round'; c.strokeStyle = pal[3]; c.lineWidth = 1.3;
+  for (let i = 4; i < N - 3; i += 3) for (const S of [L, R]) {
+    const e = S[Math.min(N, i + 4)], m = mid[i]; c.beginPath(); c.moveTo(...m); c.lineTo(m[0] + (e[0] - m[0]) * .78, m[1] + (e[1] - m[1]) * .78); c.stroke();
+  }
+  c.strokeStyle = pal[3]; c.lineWidth = 2.4; c.beginPath(); mid.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke();
+}
+function flower(c, x, y, r, cols, n, turn) {
+  const ring = (k, rad, wid, col, edge, off) => { for (let i = 0; i < k; i++) { const a = off + i * TAU / k; c.save(); c.translate(x, y); c.rotate(a);
+    c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(rad * .35, -wid, rad * .95, -wid * 1.05, rad, -wid * .12); c.lineTo(rad * .93, 0); c.lineTo(rad, wid * .12); c.bezierCurveTo(rad * .95, wid * 1.05, rad * .35, wid, 0, 0);
+    c.fillStyle = col; c.fill(); c.strokeStyle = edge; c.lineWidth = 1.8; c.stroke();
+    c.lineWidth = 1.1; for (const s of [-.45, 0, .45]) { c.beginPath(); c.moveTo(rad * .3, s * wid * .4); c.lineTo(rad * .78, s * wid); c.stroke(); } c.restore(); } };
+  ring(n, r, r * .46, cols[0], cols[3], turn); ring(n, r * .72, r * .34, cols[1], cols[3], turn + Math.PI / n); ring(n - 2, r * .44, r * .22, cols[2], cols[3], turn);
+  c.fillStyle = '#d9a441'; c.beginPath(); c.arc(x, y, r * .17, 0, TAU); c.fill(); c.fillStyle = '#6b3a1c';
+  for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(x + Math.cos(i * TAU / 8) * r * .11, y + Math.sin(i * TAU / 8) * r * .11, r * .022, 0, TAU); c.fill(); }
+}
+const SAGE = ['#5f7a4a', '#8ba25f', '#1c2f27', '#24402f'], TEAL = ['#2f5a5c', '#47777a', '#10232c', '#173a42'], DIM = ['#24485a', '#2c566a', '#13293a', '#183446'], OLIVE = ['#7d7a3a', '#a9a25a', '#2a2a18', '#3f3f20'];
+const ROSE = ['#a8452f', '#cf7357', '#eab595', '#571c16'], CREAM = ['#e3d3a6', '#f3e8c8', '#d89a6a', '#6a5230'];
+function drawTile() {
+  const W = 520, H = 700, K = 1.6, cv = mk(W * K, H * K), c = cv.getContext('2d'); c.scale(K, K);
+  c.fillStyle = '#152c3f'; c.fillRect(0, 0, W, H);
+  const wrap = f => { for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) { c.save(); c.translate(dx, dy); f(); c.restore(); } };
+  const r = rng(1861);
+  // willow, far back
+  for (let k = 0; k < 4; k++) { const x0 = 65 + k * 130, ph = k * 1.7; wrap(() => { for (let i = 0; i < 20; i++) { const y = i * 35, x = x0 + 34 * Math.sin(y / H * TAU + ph), s = i % 2 ? 1 : -1; leaf(c, x, y, Math.PI / 2 * (1 - s * .62), 62, 8, s * -.5, 0, DIM); } }); }
+  // the two half-drop stems
+  const stem = (x0, s) => wrap(() => { for (const [w, col] of [[13, '#1c2416'], [9, '#7a6a36'], [3, '#b79f58']]) { c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.beginPath(); for (let y = 0; y <= H; y += 10) { const x = x0 + s * 78 * Math.sin(y / H * TAU); y ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } });
+  stem(130, 1); stem(390, 1);
+  const A = [[130, 175, 1], [390, 525, -1]], B = [[390, 175, -1], [130, 525, 1]];
+  for (const [x, y, s] of A) wrap(() => {
+    for (const [a, len, w, b, l, p] of [[-2.5, 200, 38, 1.5, 4, SAGE], [-.65, 200, 38, -1.5, 4, SAGE], [2.45, 190, 36, -1.6, 4, SAGE], [.7, 190, 36, 1.6, 4, SAGE], [-1.57, 150, 26, s * .9, 3, TEAL], [1.57, 150, 26, s * .9, 3, TEAL]]) leaf(c, x, y, a, len, w, b, l, p);
+  });
+  for (const [x, y, s] of B) wrap(() => { for (const [a, len, w, b] of [[-1.1, 120, 20, 1.2], [-2.1, 120, 20, -1.2], [1.1, 120, 20, -1.2], [2.1, 120, 20, 1.2], [0, 92, 17, s * .9], [Math.PI, 92, 17, s * .9]]) leaf(c, x, y, a, len, w, b, 3, OLIVE); });
+  for (const [x, y, s] of A) wrap(() => flower(c, x, y, 74, ROSE, 8, .2 * s));
+  for (const [x, y, s] of B) wrap(() => flower(c, x, y, 48, CREAM, 7, .4 * s));
+  // berries
+  for (const [x, y] of [[260, 28], [0, 350], [260, 350], [0, 28], [260, 678]]) { const bs = Array.from({ length: 7 }, () => [x + (r() - .5) * 46, y + (r() - .5) * 46]); wrap(() => bs.forEach(b => { c.fillStyle = '#3a130f'; c.beginPath(); c.arc(b[0], b[1], 9, 0, TAU); c.fill(); c.fillStyle = '#c2553a'; c.beginPath(); c.arc(b[0], b[1], 7.4, 0, TAU); c.fill(); c.fillStyle = '#f0b795'; c.beginPath(); c.arc(b[0] - 2.2, b[1] - 2.6, 2, 0, TAU); c.fill(); })); }
+  return cv;
+}
+// Two relatives of the same tile: charred, and the black and cream of a printed border.
+function recolour(src, map) {
+  const c = mk(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const l = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, o = map(l); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; }
+  g.putImageData(im, 0, 0); return c;
+}
+const T = {};
+function setTile(t) {
+  T.colour = t;
+  T.char = recolour(t, l => [26 + l * 112, 21 + l * 92, 18 + l * 74]);
+  T.ink = recolour(t, l => { const k = clamp((l - .2) * 3.4, 0, 1); return [27 + k * 212, 21 + k * 207, 18 + k * 182]; });
+  const url = T.ink.toDataURL('image/jpeg', .85);
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `.frame,.cap{background-image:url(${url})}` }));
+}
+
+/* ---------- The scene ---------- */
+const scene = $('scene'), g = scene.getContext('2d');
+let W, H, D, play, colourCv, charCv, maskCv, wallCv, tmpCv, ashCv, lightCv;
+const GX = 64, GY = 40, swept = new Uint8Array(GX * GY);
+const blooms = []; let finalAt = 0, wallDirty = true, entered = false;
+const lamp = { x: .5, y: .45, tx: .5, ty: .45, on: false };
+const others = new Map();
+function fillTile(c, t) { const w = SETTINGS.tileWidth * D * (W < 640 ? .7 : 1), h = w * t.height / t.width, x0 = (W * D / 2) % w - w, y0 = (H * D / 2) % h - h; for (let y = y0; y < H * D; y += h) for (let x = x0; x < W * D; x += w) c.drawImage(t, Math.floor(x), Math.floor(y), Math.ceil(w) + 1, Math.ceil(h) + 1); }
+function layout() {
+  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 1.5);
+  scene.width = W * D; scene.height = H * D;
+  const size = () => mk(W * D, H * D);
+  colourCv = size(); charCv = size(); maskCv = size(); wallCv = size(); tmpCv = size(); ashCv = size(); lightCv = mk(W / 2, H / 2);
+  fillTile(colourCv.getContext('2d'), T.colour);
+  const c = charCv.getContext('2d'); fillTile(c, T.char);
+  const r = rng(48); // scorch marks
+  for (let i = 0; i < 26; i++) { const x = r() * W * D, y = r() * H * D, s = (60 + r() * 190) * D, gr = c.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, 'rgba(8,6,5,.8)'); gr.addColorStop(1, 'rgba(8,6,5,0)'); c.fillStyle = gr; c.fillRect(x - s, y - s, s * 2, s * 2); }
+  const deskH = $('desk').offsetHeight; play = { x: 18, y: W < 640 ? 78 : 84, w: W - 36, h: Math.max(160, H - deskH - (W < 640 ? 84 : 92)) };
+  // ash
+  const a = ashCv.getContext('2d'); a.fillStyle = '#3a3532'; a.fillRect(0, 0, W * D, H * D);
+  for (let i = 0; i < 260; i++) { const x = r() * W * D, y = r() * H * D, s = (30 + r() * 130) * D, v = r() < .5 ? '96,89,84' : '24,21,20', gr = a.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${v},.28)`); gr.addColorStop(1, `rgba(${v},0)`); a.fillStyle = gr; a.fillRect(x - s, y - s, s * 2, s * 2); }
+  for (let i = 0; i < W * H / 260; i++) { a.fillStyle = r() < .6 ? 'rgba(150,142,134,.35)' : 'rgba(12,10,9,.5)'; a.save(); a.translate(r() * W * D, r() * H * D); a.rotate(r() * 3); a.fillRect(0, 0, (1 + r() * 5) * D, (1 + r() * 2) * D); a.restore(); }
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) if (swept[j * GX + i]) rub((i + .5) / GX * W, (j + .5) / GY * H, W / GX * 1.6);
+  blooms.forEach(b => b.drawn = -1); wallDirty = true; placeScraps();
+}
+function rub(x, y, rad) { const a = ashCv.getContext('2d'); a.globalCompositeOperation = 'destination-out'; const gr = a.createRadialGradient(x * D, y * D, 0, x * D, y * D, rad * D); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); a.fillStyle = gr; a.beginPath(); a.arc(x * D, y * D, rad * D, 0, TAU); a.fill(); a.globalCompositeOperation = 'source-over'; }
+function sweep(x, y) {
+  const rad = W < 640 ? 46 : 72; rub(x, y, rad);
+  const k = rad * .68; for (let j = Math.floor((y - k) / H * GY); j <= (y + k) / H * GY; j++) for (let i = Math.floor((x - k) / W * GX); i <= (x + k) / W * GX; i++) if (i >= 0 && j >= 0 && i < GX && j < GY && Math.hypot((i + .5) / GX * W - x, (j + .5) / GY * H - y) < k) swept[j * GX + i] = 1;
+  if (dust.length < 90 && Math.random() < .6) dust.push({ x, y, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, t: 0, s: 1 + Math.random() * 2.5 });
+}
+const isSwept = (x, y) => !!swept[clamp(Math.floor(y / H * GY), 0, GY - 1) * GX + clamp(Math.floor(x / W * GX), 0, GX - 1)];
+const dust = [];
+
+/* Words on burnt scraps */
+let deck = [], scraps = [];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const deal = () => { if (!deck.length) deck = shuffle(FOUND.map((_, i) => i + LITTLE.length).filter(i => !scraps.some(s => s.w === i))); return deck.pop(); };
+function placeScraps() {
+  const fs = W < 640 ? 18 : 21, cw = W < 640 ? 112 : 158, ch = W < 640 ? 56 : 74;
+  const cols = Math.max(2, Math.floor(play.w / cw)), rows = Math.max(2, Math.floor(play.h / ch)), n = Math.min(cols * rows, 54);
+  while (scraps.length < n) scraps.push({ w: deal(), jx: Math.random() - .5, jy: Math.random() - .5, r: (Math.random() - .5) * .22, born: 0, seed: Math.random() * 1e6 | 0 });
+  scraps.length = n; g.font = `${fs}px ${getComputedStyle(document.body).fontFamily}`;
+  const cells = [...Array(cols * rows).keys()], rr = rng(7); for (let i = cells.length - 1; i > 0; i--) { const j = rr() * (i + 1) | 0; [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  scraps.forEach((s, i) => { const c = cells[i] % cols, r = cells[i] / cols | 0; s.fs = fs; s.tw = g.measureText(WORDS[s.w]).width + 22; s.th = fs + 16;
+    const fw = play.w / cols, fh = play.h / rows; s.x = clamp(play.x + (c + .5) * fw + s.jx * Math.max(0, fw - s.tw - 8), s.tw / 2 + 6, W - s.tw / 2 - 6); s.y = play.y + (r + .5) * fh + s.jy * Math.max(0, fh - s.th - 14); });
+}
+function drawScrap(s, now, hot) {
+  const age = clamp((now - s.born) / 900, 0, 1); if (age <= 0) return;
+  g.save(); g.globalAlpha = age * (finalAt ? clamp(1 - (now - finalAt) / 1200, 0, 1) : 1); g.translate(s.x, s.y); g.rotate(s.r); if (hot) g.scale(1.07, 1.07);
+  const r = rng(s.seed), w = s.tw / 2, h = s.th / 2; g.beginPath();
+  const edge = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) { const t = i / n; g.lineTo(x0 + (x1 - x0) * t + (r() - .5) * 4, y0 + (y1 - y0) * t + (r() - .5) * 4); } };
+  edge(-w, -h, w, -h, 9); edge(w, -h, w, h, 4); edge(w, h, -w, h, 9); edge(-w, h, -w, -h, 4); g.closePath();
+  g.shadowColor = hot ? 'rgba(255,196,110,.95)' : 'rgba(0,0,0,.7)'; g.shadowBlur = (hot ? 22 : 9) * D; g.fillStyle = hot ? '#fff1cf' : '#e2d0a4'; g.fill(); g.shadowBlur = 0;
+  g.strokeStyle = '#3b2413'; g.lineWidth = 2.6; g.stroke();
+  g.fillStyle = '#1b1512'; g.font = `${s.fs}px 'Goudy Bookletter 1911',Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(WORDS[s.w], 0, 1); g.restore();
+}
+const scrapAt = (x, y) => { if (finalAt) return null; const now = performance.now(), pad = 5; for (const s of scraps) if (now - s.born > 300 && Math.abs(x - s.x) < s.tw / 2 + pad && Math.abs(y - s.y) < s.th / 2 + pad && (isSwept(s.x, s.y) || isSwept(x, y))) return s; return null; };
+
+/* The wall growing back. Place k is the same for everyone, in each screen's own proportions. */
+function spot(k) {
+  const cols = clamp(Math.round(Math.sqrt(TARGET * W / H)), 1, TARGET), rows = Math.ceil(TARGET / cols), o = [...Array(TARGET).keys()], r = rng(1896);
+  for (let i = o.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [o[i], o[j]] = [o[j], o[i]]; }
+  const c = o[k], row = c / cols | 0, inRow = Math.min(cols, TARGET - row * cols);
+  return { x: ((c % cols) + .5) / inRow * W, y: (row + .5) / rows * H, R: .66 * Math.hypot(W / inRow, H / rows) };
+}
+function outline(c, x, y, R, k) { const ph = k * 1.9; c.beginPath(); for (let i = 0; i <= 150; i++) { const a = i / 150 * TAU, rr = R * (.8 + .13 * Math.abs(Math.sin(a * 4.5 + ph)) + .07 * Math.abs(Math.sin(a * 11 + ph * 2))); c.lineTo((x + Math.cos(a) * rr) * D, (y + Math.sin(a) * rr) * D); } c.closePath(); }
+const ease = t => 1 - Math.pow(1 - t, 3);
+function grow(now) {
+  let moving = false; const m = maskCv.getContext('2d'), a = ashCv.getContext('2d');
+  const stamp = (x, y, R, k) => { m.fillStyle = '#fff'; outline(m, x, y, R, k); m.fill(); a.globalCompositeOperation = 'destination-out'; a.fillStyle = '#000'; outline(a, x, y, R * 1.04, k); a.fill(); a.globalCompositeOperation = 'source-over'; };
+  for (const b of blooms) { b.g = clamp((now - b.t) / b.dur, 0, 1); if (b.g > 0 && b.drawn !== 1) { const s = spot(b.k); stamp(s.x, s.y, s.R * ease(b.g), b.k); b.drawn = b.g; moving = true; } }
+  if (finalAt) { const f = clamp((now - finalAt) / 4200, 0, 1); if (finalAt.drawn !== 1 && (f < 1 || !grow.done)) { stamp(W / 2, H / 2, Math.hypot(W, H) * .75 * f * f + 1, 99); moving = true; if (f >= 1) grow.done = true; } }
+  if (moving || wallDirty) {
+    if (grow.done) { m.fillStyle = '#fff'; m.fillRect(0, 0, W * D, H * D); ashCv.getContext('2d').clearRect(0, 0, W * D, H * D); }
+    const t = tmpCv.getContext('2d'); t.globalCompositeOperation = 'copy'; t.drawImage(maskCv, 0, 0); t.globalCompositeOperation = 'source-in'; t.drawImage(colourCv, 0, 0);
+    const w = wallCv.getContext('2d'); w.drawImage(charCv, 0, 0); w.drawImage(tmpCv, 0, 0); wallDirty = false;
+  }
+}
+const motes = Array.from({ length: calm ? 0 : 34 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: .4 + Math.random(), p: Math.random() * 9 }));
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  lamp.x += (lamp.tx - lamp.x) * Math.min(1, dt * 14); lamp.y += (lamp.ty - lamp.y) * Math.min(1, dt * 14);
+  grow(now); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(wallCv, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
+  const hot = entered ? scrapAt(lamp.tx * W, lamp.ty * H) : null;
+  if (!finalAt || now - finalAt < 1300) for (const s of scraps) drawScrap(s, now, s === hot);
+  g.drawImage(ashCv, 0, 0, W, H);
+  const done = clamp(blooms.reduce((n, b) => n + (b.g || 0), 0) / TARGET, 0, 1), f = finalAt ? clamp((now - finalAt) / 3800, 0, 1) : 0;
+  // the dark, with a hole for each lantern and each grown place
+  const l = lightCv.getContext('2d'), lw = lightCv.width, lh = lightCv.height, dark = (.82 - .34 * done) * (1 - f);
+  if (dark > .003) {
+    l.globalCompositeOperation = 'copy'; l.fillStyle = `rgba(9,6,5,${dark})`; l.fillRect(0, 0, lw, lh); l.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r, a) => { const gr = l.createRadialGradient(x / 2, y / 2, 0, x / 2, y / 2, r / 2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.45, `rgba(0,0,0,${a * .82})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); l.fillStyle = gr; l.fillRect((x - r) / 2, (y - r) / 2, r, r); };
+    const fl = calm ? 1 : 1 + .03 * Math.sin(now / 90) + .02 * Math.sin(now / 47), base = clamp(Math.min(W, H) * .42, 240, 380);
+    hole(lamp.x * W, lamp.y * H, base * fl, 1);
+    for (const o of others.values()) { o.x += (o.tx - o.x) * Math.min(1, dt * 1.6); o.y += (o.ty - o.y) * Math.min(1, dt * 1.6); hole(o.x * W, o.y * H, base * .55, .75); }
+    for (const b of blooms) if (b.g) { const s = spot(b.k); hole(s.x, s.y, s.R * 1.25, .8 * b.g); }
+    g.drawImage(lightCv, 0, 0, W, H);
+  }
+  g.globalCompositeOperation = 'lighter';
+  const glow = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  if (f < 1) { glow(lamp.x * W, lamp.y * H, 130, '232,150,66', .2 * (1 - f)); for (const [id, o] of others) { if (now - o.t > 9000) { others.delete(id); continue; } glow(o.x * W, o.y * H, 70, '232,150,66', .35 * (1 - f)); glow(o.x * W, o.y * H, 7, '255,236,190', .9 * (1 - f)); } }
+  g.globalCompositeOperation = 'source-over';
+  for (let i = dust.length - 1; i >= 0; i--) { const p = dust[i]; p.t += dt; if (p.t > 1) { dust.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle = `rgba(170,160,150,${.5 * (1 - p.t)})`; g.fillRect(p.x, p.y, p.s, p.s); }
+  // embers at first, petals by the end
+  const pet = finalAt ? 1 : done;
+  motes.forEach((p, i) => { const petal = i / motes.length < pet; p.y += (petal ? .035 : -.03) * p.s * dt; p.x += Math.sin(now / 1900 + p.p) * .012 * dt; if (p.y < -.03) p.y = 1.02; if (p.y > 1.03) p.y = -.02; g.save(); g.translate(p.x * W, p.y * H);
+    if (petal) { g.rotate(now / 1400 * p.s + p.p); g.fillStyle = i % 3 ? '#e39a7e' : '#f3e8c8'; g.globalAlpha = .85; g.beginPath(); g.ellipse(0, 0, 6 * p.s + 2, 3 * p.s + 1, 0, 0, TAU); g.fill(); } else { g.globalAlpha = .35 + .3 * Math.sin(now / 260 + p.p * 5); g.fillStyle = '#ff9a45'; g.beginPath(); g.arc(0, 0, 1.1 * p.s + .5, 0, TAU); g.fill(); } g.restore(); });
+  // the lantern itself
+  if (entered && !finalAt && lamp.on) { const x = lamp.tx * W, y = lamp.ty * H; g.strokeStyle = '#1b1512'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); g.strokeStyle = '#ffd9a0'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(x, y, 2.6, 0, TAU); g.fill(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Writing a line ---------- */
+let mine = [];
+function showLine() {
+  const box = $('line'); box.textContent = '';
+  if (!mine.length) box.append(Object.assign(document.createElement('span'), { className: 'empty', textContent: 'Your line starts here. Three words or more.' }));
+  mine.forEach((w, i) => { const b = Object.assign(document.createElement('button'), { className: 'word', textContent: WORDS[w] }); b.setAttribute('aria-label', 'Remove ' + WORDS[w]); b.onclick = () => { mine.splice(i, 1); showLine(); }; box.append(b); });
+  $('give').disabled = mine.length < 3;
+}
+function pick(w) { if (finalAt) return false; if (mine.length >= MAXW) { toast('Nine words is a full line. Give it to the wall, or tap a word to drop it.'); return false; } mine.push(w); showLine(); ping(mine.length); return true; }
+LITTLE.forEach((w, i) => { const b = Object.assign(document.createElement('button'), { className: 'word', textContent: w }); b.onclick = () => pick(i); $('little').append(b); });
+$('give').onclick = () => {
+  if (mine.length < 3 || finalAt) return;
+  const l = { id: me + '-' + Date.now().toString(36), t: Date.now(), w: mine.slice() }; mine = []; showLine();
+  add([l], true); net.say({ k: 'line', l });
+};
+const text = l => { const s = l.w.map(i => WORDS[i]).join(' '); return s[0].toUpperCase() + s.slice(1); };
+
+/* ---------- What the room has written ---------- */
+const me = Math.random().toString(36).slice(2, 10), KEY = 'under-the-ash-' + ROOM, lines = new Map(); let finished = false;
+const ok = l => l && typeof l.id === 'string' && l.id.length < 40 && Number.isFinite(l.t) && Array.isArray(l.w) && l.w.length >= 2 && l.w.length <= MAXW && l.w.every(i => Number.isInteger(i) && i >= 0 && i < WORDS.length);
+const inOrder = () => [...lines.values()].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+function add(ls, fresh) {
+  let n = 0; for (const l of ls) { if (!ok(l) || lines.has(l.id) || lines.size >= 120) continue; lines.set(l.id, { id: l.id, t: l.t, w: l.w.slice() }); n++;
+    const k = blooms.length; if (k < TARGET) blooms.push({ k, t: performance.now() + (fresh ? 0 : k * 90), dur: fresh ? 5200 : 1200, g: 0, drawn: -1 });
+    if (fresh) { strip(l, Math.min(k, TARGET - 1)); chord(k); } }
+  if (n) { store(); tell(); if (lines.size >= TARGET) finish(fresh ? 5600 : 2200); } return n;
+}
+function strip(l, k) { const s = spot(k), d = Object.assign(document.createElement('div'), { className: 'strip', textContent: text(l) }); const half = Math.min(W * .37, 210); d.style.left = clamp(s.x, half + 8, W - half - 8) + 'px'; d.style.top = clamp(s.y, play.y + 24, play.y + play.h - 24) + 'px'; d.style.setProperty('--r', ((k * 37) % 7 - 3) * .6 + 'deg'); d.onanimationend = () => d.remove(); $('strips').append(d); }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ l: inOrder(), f: finished })); } catch (e) {} };
+function tell() { const n = Math.min(lines.size, TARGET); $('count').textContent = n ? `${n} of ${TARGET} lines grown` : `The wall needs ${TARGET} lines`; }
+let finishing = 0;
+function finish(wait) { finished = true; store(); if (finishing) return; finishing = 1; const run = () => { if (!entered) { setTimeout(run, 300); return; } finalAt = performance.now(); $('desk').classList.add('gone'); $('top').classList.add('gone'); scene.style.cursor = 'default'; chord(0); setTimeout(() => chord(2), 900); setTimeout(() => chord(4), 1800); setTimeout(reveal, 4000); }; setTimeout(run, wait); }
+function reveal() { const f = $('finale'); $('forWho').textContent = SETTINGS.finaleTitle; $('forText').textContent = SETTINGS.finaleText + (NOTES.length ? ' ' + SETTINGS.finaleBooks : ''); $('openBooks').hidden = !NOTES.length; $('openPoem').hidden = !lines.size;
+  if (SETTINGS.nextHomeUrl) { const h = $('home'); h.hidden = false; h.href = SETTINGS.nextHomeUrl; h.textContent = SETTINGS.nextHomeName || 'Step through'; }
+  f.hidden = false; f.offsetWidth; f.classList.remove('gone'); }
+
+/* ---------- Books ---------- */
+const SP = ['#a8452f', '#2f5a5c', '#7d7a3a', '#5b3a55', '#c08a3a', '#3d5a36', '#7a2e2e', '#2c4a6b'];
+NOTES.forEach((n, i) => { const b = document.createElement('button'); b.className = 'book'; b.style.setProperty('--c', SP[i % SP.length]); b.style.setProperty('--h', 38 + (i * 29) % 21 + 'px'); b.setAttribute('aria-label', 'A closed book'); b.onclick = () => toast('It will not open yet. The wall has to grow back first.'); $('shelf').append(b); });
+$('shelf').hidden = !NOTES.length;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let back = null;
+function openPage(fill, buttons) { const s = $('sheet'); if ($('page').hidden) back = document.activeElement; s.textContent = ''; fill(s); const t = el('div', 'turn'); buttons.forEach(([x, f]) => { const b = el('button', 'go plain', x); b.onclick = f; t.append(b); }); s.append(t); $('page').hidden = false; s.scrollTop = 0; s.focus(); }
+const closePage = () => { $('page').hidden = true; if (back) back.focus(); };
+function openBook(i) { const n = NOTES[i]; openPage(s => {
+    s.append(el('h2', '', n.from)); n.text.trim().split(/\n\s*\n/).forEach((p, j) => { const e = el('p'); const ch = [...p]; if (!j && /\p{L}/u.test(ch[0])) { const c = el('span', 'cap'); c.setAttribute('aria-hidden', 'true'); c.append(el('b', '', ch[0].toUpperCase())); s.append(c); e.setAttribute('aria-label', p); e.textContent = ch.slice(1).join(''); } else e.textContent = p; e.style.whiteSpace = 'pre-line'; s.append(e); }); ping(i + 1);
+  }, [...(i ? [['Back', () => openBook(i - 1)]] : []), ...(i < NOTES.length - 1 ? [['Next book', () => openBook(i + 1)]] : []), ['Close', closePage]]); }
+$('openBooks').onclick = () => openBook(0);
+$('openPoem').onclick = () => openPage(s => { s.append(el('h2', '', 'What we wrote under the ash')); const u = el('ol', 'poem'); inOrder().forEach(l => u.append(el('li', '', text(l)))); s.append(u); }, [['Close', closePage]]);
+$('page').onclick = e => { if (e.target === $('page')) closePage(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('page').hidden) closePage(); });
+
+/* ---------- The picture to keep ---------- */
+function picture() {
+  const ls = inOrder().map(text), two = ls.length > 18, cols = two ? 2 : 1, per = Math.ceil(ls.length / cols) || 1, PW = 1800, lh = 46, ph = 250 + per * lh + 90, PH = Math.max(1200, ph + 260), c = mk(PW, PH), x = c.getContext('2d');
+  const tw = 600, th = tw * T.colour.height / T.colour.width; for (let yy = 0; yy < PH; yy += th) for (let xx = 0; xx < PW; xx += tw) x.drawImage(T.colour, xx, yy, tw + 1, th + 1);
+  const F = "'Goudy Bookletter 1911',Georgia,serif"; x.font = `32px ${F}`; const widest = Math.max(380, ...ls.map(l => x.measureText(l).width)), pw = clamp(widest * cols + 120 + (two ? 60 : 0), 640, 1640), px = (PW - pw) / 2, py = (PH - ph) / 2;
+  x.fillStyle = '#1b1512'; x.fillRect(px - 16, py - 16, pw + 32, ph + 32); x.fillStyle = '#efe4c8'; x.fillRect(px - 9, py - 9, pw + 18, ph + 18); x.strokeStyle = '#1b1512'; x.lineWidth = 3; x.strokeRect(px + 6, py + 6, pw - 12, ph - 12);
+  x.textAlign = 'center'; x.fillStyle = '#a8452f'; x.font = `76px ${F}`; x.fillText(SETTINGS.finaleTitle, PW / 2, py + 120); x.fillStyle = '#1b1512'; x.font = `32px ${F}`;
+  const cw = (pw - 100) / cols; ls.forEach((l, i) => x.fillText(l, px + 50 + cw * ((i / per | 0) + .5), py + 210 + (i % per) * lh, cw - 16));
+  const day = new Date(ls.length ? inOrder()[0].t : Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); x.font = `26px ${F}`; x.fillText(day, PW / 2, py + ph - 44); return c;
+}
+$('save').onclick = () => picture().toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'under-the-ash.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+
+/* ---------- Sound, off until asked ---------- */
+let ac = null, snd = false; const SC = [0, 2, 4, 7, 9, 12, 14, 16, 19];
+function note(st, t, v, d) { const o = ac.createOscillator(), a = ac.createGain(); o.type = 'triangle'; o.frequency.value = 220 * Math.pow(2, st / 12); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d); }
+const ping = i => { if (snd) note(12 + SC[i % SC.length], ac.currentTime, .07, 1.1); };
+const chord = k => { if (snd) [0, 4, 7, 12].forEach((s, i) => note([0, 5, 7, -3][k % 4] + s, ac.currentTime + i * .11, .06, 3.2)); };
+$('sound').onclick = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); snd = !snd; $('sound').textContent = snd ? 'Sound is on' : 'Sound is off'; $('sound').setAttribute('aria-pressed', snd); ping(2); };
+
+let tt; function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 2800); }
+
+// What this browser remembers comes back first, before the room can write over it.
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { add(s.l || [], false); if (s.f) finish(1500); } } catch (e) {}
+
+/* ---------- The live room. Only word numbers travel, never free text. ---------- */
+const net = (() => {
+  let ch = null, live = false, here = 1, heard = 0, sent = { x: 0, y: 0 };
+  const show = s => { $('net').textContent = s === 'live' ? (here === 1 ? 'One lantern lit' : here + ' lanterns lit') : s === 'lost' ? 'Reconnecting. Your wall still grows.' : s === 'off' ? 'Playing alone' : 'Looking for the others…'; };
+  const say = m => { if (live) ch.send({ type: 'broadcast', event: 'm', payload: { i: me, ...m } }); };
+  const budget = new Map();
+  function hear(m) {
+    if (!m || typeof m.i !== 'string' || m.i.length > 16 || m.i === me) return;
+    const now = performance.now(), b = budget.get(m.i) || { n: 12, t: now }; b.n = Math.min(12, b.n + (now - b.t) * .003); b.t = now; budget.set(m.i, b); if (b.n < 1) return; b.n--;
+    if (m.k === 'line') add([m.l], entered);
+    else if (m.k === 'ask') { const at = now; setTimeout(() => { if ((lines.size || finished) && heard < at) say({ k: 'state', ls: inOrder(), f: finished }); }, 80 + Math.random() * 800); }
+    else if (m.k === 'state' && Array.isArray(m.ls)) { if (m.ls.length >= lines.size) heard = now; add(m.ls.slice(0, 120), false); if (m.f === true) finish(2200); }
+    else if (m.k === 'n' && Number.isInteger(m.n)) { if (m.n > lines.size || (m.f === true && !finished)) say({ k: 'ask' }); }
+    else if (m.k === 'done') finish(400);
+    else if (m.k === 'lan' && m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1) { const o = others.get(m.i); if (o) { o.tx = m.x; o.ty = m.y; o.t = now; } else if (others.size < 24) others.set(m.i, { x: m.x, y: m.y, tx: m.x, ty: m.y, t: now }); }
+  }
+  // A lantern's place goes out every two seconds at most, and only while it moves. A tally every 15 s repairs anything missed.
+  setInterval(() => { if (entered && !finalAt && Math.hypot(lamp.tx - sent.x, lamp.ty - sent.y) > .02) { sent = { x: lamp.tx, y: lamp.ty }; say({ k: 'lan', x: +lamp.tx.toFixed(3), y: +lamp.ty.toFixed(3) }); } }, 2000);
+  setInterval(() => { if (lines.size || finished) say({ k: 'n', n: lines.size, f: finished }); }, 13000 + Math.random() * 4000);
+  if (!window.supabase || q.get('alone')) { show('off'); return { say }; }
+  try {
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    ch = client.channel('ash-' + ROOM, { config: { broadcast: { self: false, ack: false }, presence: { key: me } } });
+    ch.on('broadcast', { event: 'm' }, ({ payload }) => hear(payload));
+    ch.on('presence', { event: 'sync' }, () => { here = Math.max(1, Object.keys(ch.presenceState()).length); if (live) show('live'); });
+    show(''); ch.subscribe(s => { if (s === 'SUBSCRIBED') { live = true; show('live'); ch.track({}); say({ k: 'ask' }); } else { live = false; show('lost'); } });
+  } catch (e) { show('off'); }
+  return { say };
+})();
+
+/* ---------- Hands ---------- */
+let press = null;
+const at = e => { lamp.tx = clamp(e.clientX / W, 0, 1); lamp.ty = clamp(e.clientY / H, 0, 1); lamp.on = true; };
+scene.addEventListener('pointermove', e => { const x0 = lamp.tx * W, y0 = lamp.ty * H, was = lamp.on; at(e); if (!entered || finalAt) return; const d = was && (e.pointerType === 'mouse' || press) ? Math.hypot(e.clientX - x0, e.clientY - y0) : 0, n = Math.min(14, Math.ceil(d / 26)) || 1; for (let i = 1; i <= n; i++) sweep(d ? x0 + (e.clientX - x0) * i / n : e.clientX, d ? y0 + (e.clientY - y0) * i / n : e.clientY); if (press) press.d += d; });
+scene.addEventListener('pointerdown', e => { if (!entered || finalAt) return; const s = scrapAt(e.clientX, e.clientY); lamp.on = false; at(e); press = { s, d: 0 }; if (!s) sweep(e.clientX, e.clientY); });
+addEventListener('pointerup', e => { if (press && press.s && press.d < 14 && pick(press.s.w)) { const s = press.s; s.w = deal(); s.seed = Math.random() * 1e6 | 0; s.r = (Math.random() - .5) * .22; s.born = performance.now() + 2600; g.font = `${s.fs}px 'Goudy Bookletter 1911',Georgia,serif`; s.tw = g.measureText(WORDS[s.w]).width + 22; s.x = clamp(s.x, s.tw / 2 + 6, W - s.tw / 2 - 6); } press = null; });
+addEventListener('pointercancel', () => press = null);
+$('enter').onclick = () => { entered = true; $('intro').classList.add('gone'); setTimeout(() => $('intro').hidden = true, 1500); };
+if (q.get('lead')) { $('leadBox').hidden = false; $('finish').onclick = () => { if (!lines.size) { toast('The wall needs at least one line first.'); return; } net.say({ k: 'done' }); finish(400); }; }
+
+/* ---------- Start ---------- */
+function wreath(cv, burnt) { const S = 900; cv.width = cv.height = S; const c = cv.getContext('2d'), r = rng(5), C = S / 2, R = S * .4; const B1 = ['#2c2420', '#3a302a', '#0c0908', '#14100e'], B2 = ['#1f1917', '#2b2420', '#0c0908', '#14100e'];
+  if (burnt) { const gr = c.createRadialGradient(C, C, R * .7, C, C, R * 1.2); gr.addColorStop(0, 'rgba(232,130,50,0)'); gr.addColorStop(.5, 'rgba(232,130,50,.5)'); gr.addColorStop(1, 'rgba(232,130,50,0)'); c.fillStyle = gr; c.fillRect(0, 0, S, S); }
+  for (const [n, rad, len, w, p, q2, dir] of [[26, R * 1.0, 130, 22, TEAL, B2, 1], [30, R * .97, 112, 22, SAGE, B1, -1]]) for (let i = 0; i < n; i++) { const a = i / n * TAU + r() * .06; leaf(c, C + Math.cos(a) * rad, C + Math.sin(a) * rad, a + dir * 1.15, len, w, dir * .9, 3, burnt ? q2 : p); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = C + Math.cos(a) * R, y = C + Math.sin(a) * R; if (burnt) { c.fillStyle = i % 2 ? '#ff9a45' : '#7a3418'; c.beginPath(); c.arc(x, y, i % 2 ? 4 : 6, 0, TAU); c.fill(); } else flower(c, x, y, i % 2 ? 27 : 42, i % 2 ? CREAM : ROSE, 7, i); } }
+async function start() {
+  const img = new Image(), got = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = SETTINGS.wallImage; });
+  let t; if (got) { const k = Math.min(1, 1100 / img.width); t = mk(img.width * k, img.height * k); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height); } else t = drawTile();
+  setTile(t); wreath($('ringA'), true); wreath($('ringB'), false);
+  try { await Promise.race([document.fonts.load("20px 'Goudy Bookletter 1911'"), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  showLine(); layout(); tell();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 150); }); requestAnimationFrame(frame);
+}
+start();
+if (local) window.__ash = { lines, blooms, scraps, swept, others, picture, add, WORDS, state: () => ({ W, H, play, finalAt, finished, entered, room: ROOM, target: TARGET }) };
+})();
+</script>
+</body>
+</html>
