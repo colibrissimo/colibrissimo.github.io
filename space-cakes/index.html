@@ -122,8 +122,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #mute{position:fixed;z-index:15;right:14px;top:12px;background:rgba(20,22,26,.6);color:#fff;border-radius:5px;padding:8px 12px;font-size:14px}
 #bloom{opacity:var(--t)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#plate{position:absolute;right:42px;bottom:72px;width:124px;box-sizing:border-box;text-align:center;padding:5px 0 4px;border-radius:3px;font:700 11px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.05em;color:#3b382f;text-shadow:0 1px 0 rgba(255,255,255,.55);background:radial-gradient(circle at 5px 50%,#6d6a5e 0 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 5px) 50%,#6d6a5e 0 1.6px,transparent 2.2px),linear-gradient(100deg,#c9c6ba,#e8e6dc 45%,#bdbaae);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.12)}
 /* tall layout for phones */
 .tall #floater,.tall #machine{width:560px}
+.tall #machine{padding-bottom:36px}.tall #plate{right:24px;bottom:6px;width:180px;font-size:16px;padding:3px 0 2px}
 .tall #tube{left:80px}.tall #tubewire{left:272px}.tall #cable{left:-262px}
 .tall .body{grid-template-columns:1fr}
 .tall .side{display:grid;grid-template-columns:172px 1fr;gap:14px}
@@ -154,6 +156,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         </div>
       </div>
       <div class="foot"><div id="tray"><div id="flap"></div></div><div class="ghost"></div></div>
+      <div id="plate">Hedgie &amp; Claude</div>
     </div>
   </div>
   <svg id="plant" viewBox="0 0 150 230" aria-hidden="true">
