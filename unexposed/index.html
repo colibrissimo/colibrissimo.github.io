@@ -198,7 +198,6 @@ const GROUPS = [
 ];
 
 const URL_ = 'https://dazdbxyjprdjlbjkvlrx.supabase.co', KEY = 'sb_publishable_P7EyUbg3Y0hB6a3oE_Y_rA_Z8XBeBYQ'; // public by design
-const NTFY = 'https://ntfy.sh/alweo-r3m2z5sranxnodmhzlmtnj'; // says that something arrived, never what
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const hash = new URLSearchParams(location.hash.slice(1));
@@ -227,12 +226,6 @@ const line = REHEARSE ? {
   listen: () => rpc('unexposed_listen', { p_room:ROOM, p_pen:pen, p_desk:DESK }),
   leave: (kind, body, name = '', item = '') => rpc('unexposed_leave', { p_room:ROOM, p_pen:pen, p_kind:kind, p_body:body, p_name:name, p_item:item, p_desk:DESK })
 };
-let lastMarkPing = 0;
-function ping(what){
-  if (REHEARSE || here || DESK) return;
-  if (what === 'marks') { if (Date.now() - lastMarkPing < 6e5) return; lastMarkPing = Date.now(); }
-  fetch(`${NTFY}?title=Unexposed`, { method:'POST', body:'New ' + what }).catch(() => {});
-}
 
 /* plates */
 const plates = {}, all = {}, mine = {};
@@ -270,7 +263,7 @@ let writes = 0, busy = 0;
 async function mark(id, v){
   const before = mine[id]; if (v === 'clear') delete mine[id]; else mine[id] = v;
   paint(); writes++; busy++;
-  try { await line.leave('mark', v, '', id); ping('marks'); ok(); }
+  try { await line.leave('mark', v, '', id); ok(); }
   catch (e) { if (before) mine[id] = before; else delete mine[id]; paint(); bad(e, 'That mark was not saved.'); }
   finally { busy--; }
 }
@@ -318,7 +311,7 @@ function form(f, body, name, out, kind, done){
     e.preventDefault(); const text = $(body).value.trim(), btn = $(f).querySelector('button'); if (!text) return;
     if (REHEARSE && kind === 'note') { $(out).textContent = 'Rehearsal: this note goes nowhere. It is still in the box.'; return; }
     btn.disabled = true; $(out).textContent = 'Sending';
-    try { store.set('name', $(name).value.trim()); await line.leave(kind, text, $(name).value.trim()); $(body).value = ''; $(out).textContent = done; ping(kind === 'chat' ? 'chat message' : 'private note'); await hear(); }
+    try { store.set('name', $(name).value.trim()); await line.leave(kind, text, $(name).value.trim()); $(body).value = ''; $(out).textContent = done; await hear(); }
     catch (err) { $(out).textContent = 'Not sent. Your text is still in the box.'; bad(err, 'Not connected.'); }
     finally { btn.disabled = false; }
   };
